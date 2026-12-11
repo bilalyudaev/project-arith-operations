@@ -1,0 +1,95 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Компьютерная арифметика — проект</title><style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#14243b;background:#eef2f7;line-height:1.55;--blue:#174e83}*{box-sizing:border-box}body{margin:0}header{background:#122c48;color:white;padding:22px max(5vw,16px)}header small{letter-spacing:.13em;text-transform:uppercase;color:#b8cce1}header h1{font-size:clamp(23px,4vw,36px);margin:7px 0 0;line-height:1.2}main{max-width:1150px;margin:26px auto;padding:0 16px 40px}section{background:white;border:1px solid #d5deea;border-radius:16px;padding:clamp(16px,3vw,32px);box-shadow:0 8px 26px #14243b0b}h2{font-size:26px;margin:0 0 12px}h3{margin:16px 0 10px}p{margin:8px 0 16px}label{display:block;font-weight:600}input,select,textarea{display:block;width:100%;margin:6px 0 14px;padding:10px 12px;border:1px solid #aebed0;border-radius:8px;font:inherit;color:inherit;background:white}button{border:0;border-radius:9px;padding:12px 18px;font:inherit;font-weight:650;background:var(--blue);color:white;cursor:pointer;margin:8px 8px 8px 0}button.secondary{background:#e5edf5;color:#174e83}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #67a8e3;outline-offset:2px}progress{width:100%;height:10px;accent-color:#174e83}.muted{color:#52657b;font-size:.92em}.tablewrap{overflow-x:auto;border:1px solid #dbe3eb;border-radius:8px;margin:10px 0 18px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:10px 12px;text-align:left;border-bottom:1px solid #e4e9f0;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}th{background:#edf3fa;color:#23486d;font-weight:650}tr:last-child td{border-bottom:0}.level{background:#f4f7fb;padding:12px 16px;margin:12px 0;border-radius:10px;border-left:3px solid #5e87ad}.level h3{margin:0 0 10px;font-size:16px}.edge{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:14px}.node{padding:5px 8px;background:#dfeaf6;border-radius:5px;font-family:ui-monospace,monospace}.op{font-weight:600}.arrow{color:#52657b}fieldset{border:1px solid #dce5ef;border-radius:10px;padding:12px;margin:12px 0}legend{font-weight:700;color:#174e83;padding:0 8px}.answergrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}details{border:1px solid #dce5ef;padding:12px 16px;border-radius:10px;margin:15px 0}summary{cursor:pointer;font-weight:650}.good{color:#167244}.bad{color:#a12727}footer{color:#52657b;text-align:center;padding:0 15px 24px;font-size:13px}[hidden]{display:none!important}@media(max-width:700px){.answergrid{grid-template-columns:1fr 1fr}.edge{font-size:13px}td,th{padding:8px}main{margin:14px auto}}@media(max-width:420px){.answergrid{grid-template-columns:1fr}button{width:100%;margin-right:0}}
+</style></head><body><header><small>Проект № 2 · программная модель</small><h1>Арифметические операции над битовыми данными</h1></header><main>
+<section id="setup"><h2>Начало работы</h2><p>Три независимых прогона. Модель автоматически формирует числа, основания и ориентированный граф операций. Ваша задача — вычислить выходные данные.</p><form id="setupForm"><label>Фамилия, имя, отчество<input id="fio" required maxlength="120" placeholder="Иванов Иван Иванович"></label><label>Номер первого прогона<input type="number" id="runNo" min="1" max="1" value="1" required></label><p class="muted">Новая сессия начинается с № 1; последующие номера назначаются автоматически.</p><button>Сформировать входные данные</button></form></section>
+<section id="run" hidden><h2 id="runTitle"></h2><p id="student" class="muted"></p><progress id="progress" max="3" value="1"></progress><h3>Входные переменные · уровень 0</h3><div id="inputs"></div><h3>Ярусно-параллельный граф операций</h3><p class="muted">Все связи направлены от предыдущего уровня к следующему. k — основание результата; r — число цифр модуля (знак отдельно).</p><div id="graph"></div><details><summary>Правила вычисления и критерии проверки</summary><p>Все значения целые, знак сохраняется. Для каждой операции W = max(r₁, r₂) — условная контрольная разрядность. Точный результат представляется в заданном k минимальным числом цифр; для нуля r=1. Веса: k^(r−1), …, 1. Входные числа могут содержать ведущие нули.</p><p>Переполнение = 1, если модуль целого результата до округления ≥ k^W. При делении с остатком проверяется отдельно для частного и остатка. Результат не обрезается.</p><p>Округлённое умножение: P=a×b, s=max(0, r(P,k)−W), u=k^s. Округлите P до ближайшего кратного u; при равенстве расстояний — от нуля. Младшие цифры заменяются нулями, старшие сохраняются. |ошибка| ≤ u/2.</p><p>Деление без остатка: усечение частного к нулю, абсолютная погрешность &lt;1. Деление с остатком: a=bq+t, 0≤t&lt;|b|. Основания q и t заданы отдельно. Ответы должны включать запись числа в указанной системе, минимальную разрядность, веса в десятичной системе, признак переполнения. e=1 только при всех правильных ответах.</p></details><button id="startModel">Запустить модель</button><div id="answerBlock" hidden><h3>Ввод выходных данных</h3><p class="muted">Веса разделяйте пробелами, запятыми или точками с запятой.</p><form id="answers"><div id="fields"></div><button id="submitAnswers">Проверить ответы</button></form></div><div id="feedback" hidden><h3 id="verdict" role="status"></h3><div id="comparison"></div><details><summary>Полный журнал операций и массивы параметров</summary><div id="details"></div></details><p class="muted">TXT-файл сформирован. Если браузер не сохранил его автоматически, нажмите кнопку загрузки.</p></div><button id="downloadRun" class="secondary" hidden>Скачать TXT прогона</button><button id="next" hidden>Следующий прогон</button></section>
+<section id="summary" hidden><h2>Заключительная оценка</h2><h3 id="finalVerdict"></h3><p>По ТТ: E=1, если хотя бы один прогон имеет e=1; иначе E=0.</p><div id="summaryTable"></div><label>Комментарий пользователя<textarea id="comment" rows="4" maxlength="4000" placeholder="Введите комментарий к работе модели"></textarea></label><button id="saveExit">Сохранить итоговый TXT и завершить</button></section>
+<section id="done" hidden><h2>Работа завершена</h2><p>Итоговый отчёт сформирован. Можно закрыть вкладку либо начать новую сессию.</p><button id="againDownload" class="secondary">Скачать итоговый TXT повторно</button><button id="restart">Новая сессия</button></section></main><footer>Автономная portable-версия · без сервера, библиотек и офисных приложений</footer><script>/* Project 2 — pure arithmetic and graph generation, no browser dependencies. */
+'use strict';
+const Core = (() => {
+  const abs = n => n < 0n ? -n : n;
+  const pow = (k,r) => BigInt(k)**BigInt(r);
+  function digits(n,k) { let a=abs(n), r=1; while(a>=BigInt(k)){a/=BigInt(k);r++;} return r; }
+  function encode(n,k,r=digits(n,k)) {
+    let a=abs(n), s=''; do {s=String(a%BigInt(k))+s;a/=BigInt(k);}while(a);
+    return (n<0n?'-':'')+s.padStart(r,'0');
+  }
+  function decode(s,k){s=String(s).trim();if(!/^[+-]?\d+$/.test(s)||s.length>150)throw Error('Введите целое число в указанной системе.');let n=0n;for(const c of s.replace(/^[+-]/,'')){if(Number(c)>=k)throw Error('Недопустимая цифра для основания '+k);n=n*BigInt(k)+BigInt(c);}return s[0]==='-'?-n:n;}
+  function number(id,n,k,r=digits(n,k),overflow=false){return {id,n,k,r,overflow,repr:encode(n,k,r),weights:Array.from({length:r},(_,i)=>pow(k,r-i-1))};}
+  function compute(a,b,op,bases,ids){
+    const W=Math.max(a.r,b.r), k=bases[0]; let raw, val, scale=0, errorNum=0n,errorDen=1n,rem=null;
+    switch(op){
+      case 'ADD': raw=a.n+b.n;break;
+      case 'SUB': raw=a.n-b.n;break;
+      case 'MUL': case 'MUL_R': raw=a.n*b.n;break;
+      case 'DIV': case 'DIV_R':
+        if(b.n===0n)throw Error('Деление на ноль');
+        raw=a.n/b.n;
+        if(op==='DIV_R'){rem=a.n%b.n;if(rem<0n){rem+=abs(b.n);raw-=b.n>0n?1n:-1n;}}
+        else {errorNum=abs(a.n-raw*b.n);errorDen=abs(b.n);}
+        break;
+      default:throw Error('Неизвестная операция');
+    }
+    val=raw;
+    if(op==='MUL_R'){
+      scale=Math.max(0,digits(raw,k)-W);const u=pow(k,scale);
+      let q=abs(raw)/u; if(2n*(abs(raw)%u)>=u)q++;
+      val=(raw<0n?-1n:1n)*q*u;errorNum=abs(val-raw);
+    }
+    const outputs=[number(ids[0],val,k,digits(val,k),abs(raw)>=pow(k,W))];
+    if(rem!==null) outputs.push(number(ids[1],rem,bases[1],digits(rem,bases[1]),abs(rem)>=pow(bases[1],W)));
+    return {outputs,W,raw,scale,errorNum,errorDen};
+  }
+  const modes=['ADD','SUB','MUL','MUL_R','DIV'];
+  const rand=(lo,hi,rng)=>lo+Math.floor(rng()*(hi-lo+1));
+  function generate(rng=Math.random){
+    for(let attempt=0;attempt<1000;attempt++){
+      const m=rand(2,3,rng), l0=rand(3,4,rng), inputs=[];
+      for(let j=0;j<l0;j++){const k=rand(2,10,rng),r=rand(2,3,rng),max=Number(pow(k,r)-1n);inputs.push(number('y0.'+j,BigInt(rand(-max,max,rng)),k,r));}
+      let prev=inputs, levels=[], valid=true;
+      for(let i=1;i<=m;i++){
+        const l=rand(3,4,rng), mandatory=rand(0,l-2,rng), steps=[], results=[];
+        for(let j=0;j<l-1;j++){
+          // Exactly one two-output operation gives l outputs from l-1 operations.
+          const op=j===mandatory?'DIV_R':modes[rand(0,modes.length-1,rng)];
+          const div=op==='DIV'||op==='DIV_R';
+          const eligible=prev.filter(x=>!div||x.n!==0n);
+          if(!eligible.length){valid=false;break;}
+          const b=eligible[rand(0,eligible.length-1,rng)], pool=prev.filter(x=>x.id!==b.id),a=pool[rand(0,pool.length-1,rng)];
+          const bases=Array.from({length:op==='DIV_R'?2:1},()=>rand(2,10,rng));
+          const ids=bases.map((_,t)=>'y'+i+'.'+(results.length+t));
+          const step={op,a:a.id,b:b.id,bases,ids};
+          const res=compute(a,b,op,bases,ids);results.push(...res.outputs);steps.push(step);
+        }
+        if(!valid)break; levels.push({i,l,steps});prev=results;
+      }
+      if(valid)return {inputs,levels};
+    }
+    throw Error('Не удалось сформировать допустимый граф. Повторите генерацию.');
+  }
+  function evaluate(graph){const nodes=new Map(graph.inputs.map(x=>[x.id,x])), rows=[], all=[...graph.inputs];let final=[];
+    for(const level of graph.levels){final=[];for(const step of level.steps){const a=nodes.get(step.a),b=nodes.get(step.b),res=compute(a,b,step.op,step.bases,step.ids);rows.push({...step,i:level.i,...res});for(const n of res.outputs){nodes.set(n.id,n);all.push(n);final.push(n);}}}
+    return {rows,all,final};}
+  function assess(n,answer){try{return decode(answer.value,n.k)===n.n && /^\d+$/.test(answer.r.trim()) && Number(answer.r)===n.r && answer.weights.trim().split(/[\s,;→]+/).length===n.r && answer.weights.trim().split(/[\s,;→]+/).every((v,i)=>/^\d+$/.test(v)&&BigInt(v)===n.weights[i]) && answer.overflow===String(Number(n.overflow));}catch{return false;}}
+  return {abs,pow,digits,encode,decode,number,compute,generate,evaluate,assess};
+})();
+if(typeof module!=='undefined')module.exports=Core;
+
+'use strict';
+const $=s=>document.querySelector(s), el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e;};
+const ops={ADD:'Сложение (+)',SUB:'Вычитание (−)',MUL:'Умножение (×), точное',MUL_R:'Умножение (×), с округлением',DIV:'Деление (/), без остатка',DIV_R:'Деление (/), с остатком'};
+let session=null,graph=null,result=null,phase='setup';
+function show(id){for(const x of document.querySelectorAll('main > section'))x.hidden=x.id!==id;window.scrollTo(0,0);}
+function table(headers,rows){const wrap=el('div',undefined,'tablewrap'),t=el('table'),h=el('thead'),hr=el('tr');headers.forEach(v=>hr.append(el('th',v)));h.append(hr);t.append(h);const b=el('tbody');rows.forEach(row=>{const tr=el('tr');row.forEach(v=>tr.append(el('td',String(v))));b.append(tr);});t.append(b);wrap.append(t);return wrap;}
+function nrow(n){return [n.id,n.repr,n.k,n.r,n.weights.join(' · '),Number(n.overflow)];}
+function download(name,txt){const url=URL.createObjectURL(new Blob(['\ufeff',txt],{type:'text/plain;charset=utf-8'})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+function beginRun(){graph=Core.generate();result=null;phase='prepared';$('#runTitle').textContent='Прогон '+session.run+' из 3';$('#student').textContent=session.name;$('#progress').value=session.run;$('#inputs').replaceChildren(table(['Узел','Число','k','r','Веса (10)'],graph.inputs.map(n=>nrow(n).slice(0,5))));const g=$('#graph');g.replaceChildren();for(const level of graph.levels){const block=el('article',undefined,'level');block.append(el('h3','Уровень '+level.i+' · '+level.l+' чисел / '+level.steps.length+' АО'));for(const s of level.steps){const line=el('div',undefined,'edge');line.append(el('span',s.a+' , '+s.b,'node'),el('span','→','arrow'),el('span',ops[s.op],'op'),el('span','→','arrow'),el('span',s.ids.map((id,j)=>id+' [k='+s.bases[j]+']'+(s.op==='DIV_R'?(j?' остаток':' частное'):'')).join(' / '),'node'));block.append(line);}g.append(block);}$('#startModel').disabled=false;$('#answerBlock').hidden=true;$('#feedback').hidden=true;$('#next').hidden=true;$('#downloadRun').hidden=true;show('run');}
+$('#setupForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#fio').value.trim();if(!name){$('#fio').setCustomValidity('Введите ФИО');$('#fio').reportValidity();return;}session={name,run:1,records:[]};beginRun();});$('#fio').addEventListener('input',()=>$('#fio').setCustomValidity(''));
+$('#startModel').addEventListener('click',()=>{if(phase!=='prepared')return;result=Core.evaluate(graph);phase='answer';$('#startModel').disabled=true;$('#answerBlock').hidden=false;const box=$('#fields');box.replaceChildren();for(const n of result.final){const field=el('fieldset');field.append(el('legend',n.id+' · основание '+n.k));const grid=el('div',undefined,'answergrid');for(const [key,label,placeholder] of [['value','Число в системе k','например, −101'],['r','Разрядность r','например, 3'],['weights','Веса по убыванию (в десятичной системе)','например, 4 2 1']]){const l=el('label',label),input=el('input');input.name=n.id+':'+key;input.required=true;input.placeholder=placeholder;input.autocomplete='off';input.maxLength=key==='weights'?1000:150;l.append(input);grid.append(l);}const l=el('label','Переполнение'),sel=el('select');sel.name=n.id+':overflow';sel.required=true;for(const [v,t] of [['','Выберите'],['0','0 — нет'],['1','1 — да']]){const o=el('option',t);o.value=v;sel.append(o);}l.append(sel);grid.append(l);field.append(grid);box.append(field);}$('#answerBlock').scrollIntoView({block:'start'});});
+function serialRun(rec){let lines=['ПРОЕКТ № 2 — АРИФМЕТИЧЕСКИЕ ОПЕРАЦИИ НАД БИТОВЫМИ ДАННЫМИ','ФИО: '+session.name,'Прогон: '+rec.run,'Дата: '+rec.date,'e = '+rec.e+' — '+(rec.e?'Верно':'Неверно'),'ВХОДНЫЕ ЧИСЛА','Узел | запись | k | r | веса (10) | overflow'];for(const n of rec.graph.inputs)lines.push(nrow(n).join(' | '));lines.push('ОПЕРАЦИИ И МАССИВЫ РАЗРЯДНОСТЕЙ / ВЕСОВ');for(const s of rec.result.rows){lines.push('Уровень '+s.i+'; '+ops[s.op]+'; '+s.a+', '+s.b+'; W='+s.W+'; точное целое/частное до округления='+s.raw+'; s='+s.scale+'; погрешность='+s.errorNum+'/'+s.errorDen);for(const n of s.outputs)lines.push(nrow(n).join(' | '));}lines.push('ОТВЕТЫ ПОЛЬЗОВАТЕЛЯ');for(const a of rec.answers)lines.push(a.id+' | '+a.value+' | r='+a.r+' | веса='+a.weights+' | overflow='+a.overflow+' | '+(a.ok?'Верно':'Неверно'));lines.push('ИТОГОВЫЕ ЧИСЛА (ЭТАЛОН МОДЕЛИ)');for(const n of rec.result.final)lines.push(nrow(n).join(' | '));return lines.join('\n')+'\n';}
+$('#answers').addEventListener('submit',e=>{e.preventDefault();if(phase!=='answer')return;const f=new FormData(e.target),answers=result.final.map(n=>{const a={id:n.id,value:String(f.get(n.id+':value')).replace(/^−/,'-'),r:String(f.get(n.id+':r')),weights:String(f.get(n.id+':weights')),overflow:String(f.get(n.id+':overflow'))};return {...a,ok:Core.assess(n,a)};});const rec={run:session.run,date:new Date().toISOString(),graph,result,answers,e:Number(answers.every(a=>a.ok))};session.records.push(rec);phase='checked';$('#verdict').textContent=rec.e?'Верно · e = 1':'Неверно · e = 0';$('#verdict').className=rec.e?'good':'bad';$('#comparison').replaceChildren(table(['Узел','Ответ','Результат','r','Веса (10)','Переполнение','Оценка'],result.final.map((n,i)=>[n.id,answers[i].value,n.repr,n.r,n.weights.join(' '),Number(n.overflow),answers[i].ok?'Верно':'Неверно'])));$('#details').replaceChildren(table(['Уровень','АО','Операнды','W','До округл. (10)','s','Погрешность','Результаты / k / r / веса / переп.'],result.rows.map(s=>[s.i,ops[s.op],s.a+' / '+s.b,s.W,s.raw,s.scale,s.errorNum+'/'+s.errorDen,s.outputs.map(n=>nrow(n).join(' | ')).join('\n')])));for(const c of $('#fields').querySelectorAll('input,select'))c.disabled=true;$('#submitAnswers').disabled=true;$('#feedback').hidden=false;$('#downloadRun').hidden=false;$('#next').hidden=false;$('#next').textContent=session.run===3?'Итоговая оценка':'Следующий прогон';download('project2_run_'+rec.run+'.txt',serialRun(rec));$('#feedback').scrollIntoView({block:'start'});});
+$('#downloadRun').addEventListener('click',()=>{const r=session.records.at(-1);download('project2_run_'+r.run+'.txt',serialRun(r));});
+$('#next').addEventListener('click',()=>{if(phase!=='checked')return;if(session.run<3){session.run++;$('#submitAnswers').disabled=false;beginRun();}else{phase='summary';const E=Number(session.records.some(r=>r.e===1));$('#finalVerdict').textContent='E = '+E+' — '+(E?'Верно':'Неверно');$('#summaryTable').replaceChildren(table(['Прогон','e','Заключение'],session.records.map(r=>[r.run,r.e,r.e?'Верно':'Неверно'])));$('#comment').value='';show('summary');}});
+function finish(){const E=Number(session.records.some(r=>r.e===1));return ['ИТОГОВЫЙ ОТЧЁТ','ФИО: '+session.name,...session.records.map(r=>'Прогон '+r.run+': e = '+r.e),'E = '+E,'Комментарий: '+$('#comment').value,'',...session.records.map(serialRun)].join('\n');}
+$('#saveExit').addEventListener('click',()=>{if(phase!=='summary')return;const text=finish();download('project2_final.txt',text);phase='done';$('#againDownload').onclick=()=>download('project2_final.txt',text);show('done');});$('#restart').addEventListener('click',()=>{session=null;phase='setup';$('#submitAnswers').disabled=false;show('setup');});
+</script></body></html>
