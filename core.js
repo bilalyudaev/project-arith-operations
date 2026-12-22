@@ -1,4 +1,3 @@
-/* Project 2 — pure arithmetic and graph generation, no browser dependencies. */
 'use strict';
 const Core = (() => {
   const abs = n => n < 0n ? -n : n;
@@ -44,7 +43,6 @@ const Core = (() => {
       for(let i=1;i<=m;i++){
         const l=rand(3,4,rng), mandatory=rand(0,l-2,rng), steps=[], results=[];
         for(let j=0;j<l-1;j++){
-          // Exactly one two-output operation gives l outputs from l-1 operations.
           const op=j===mandatory?'DIV_R':modes[rand(0,modes.length-1,rng)];
           const div=op==='DIV'||op==='DIV_R';
           const eligible=prev.filter(x=>!div||x.n!==0n);
